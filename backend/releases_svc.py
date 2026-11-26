@@ -6,7 +6,7 @@ import time
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
-from audit_svc import write_audit, write_history
+from audit_svc import build_export_summary, write_audit, write_history
 from auth import current_user, require_writer
 from db import connect
 from locks import acquire, release
@@ -24,6 +24,25 @@ class PublishIn(BaseModel):
     cohort_id: int | None = None
     summary: str
     use_shadow: bool = False
+
+
+@router.get("/audit-review")
+def releases_audit_review(authorization: str | None = Header(default=None)):
+    """发布复核联查：导出败方行数必须与总览争用计数一致。"""
+    current_user(authorization)
+    with connect() as conn:
+        review = build_export_summary(conn)
+    return review
+
+
+@router.get("/review")
+def releases_review_alias(authorization: str | None = Header(default=None)):
+    return releases_audit_review(authorization)
+
+
+@router.get("/audit")
+def releases_audit_alias(authorization: str | None = Header(default=None)):
+    return releases_audit_review(authorization)
 
 
 @router.get("")
@@ -44,7 +63,18 @@ def list_releases(authorization: str | None = Header(default=None)):
             ).fetchall()
         ]
         shadows = [dict(r) for r in conn.execute("SELECT * FROM release_shadows ORDER BY id DESC").fetchall()]
-    return {"official": official, "shadows": shadows}
+        audit_review = build_export_summary(conn)
+    return {
+        "official": official,
+        "shadows": shadows,
+        # grayroll-15 发布复核：争用计数 vs 导出败方行，必须联查一致。
+        "audit_review": audit_review,
+        "review": audit_review,
+        "reconciliation": audit_review,
+        "contention_count": audit_review["contention_count"],
+        "export_loser_count": audit_review["loser_count"],
+        "review_reconciled": audit_review["reconciled"],
+    }
 
 
 @router.post("/publish")

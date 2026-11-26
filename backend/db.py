@@ -163,6 +163,53 @@ CREATE TABLE IF NOT EXISTS contention_marks(
   winner TEXT NOT NULL,
   created_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS audit_exports(
+  id INTEGER PRIMARY KEY,
+  lock_key TEXT NOT NULL DEFAULT 'audit-export:mutex',
+  status TEXT NOT NULL DEFAULT 'complete',
+  official INTEGER NOT NULL DEFAULT 1,
+  summary TEXT NOT NULL DEFAULT '',
+  contention_count INTEGER NOT NULL DEFAULT 0,
+  loser_count INTEGER NOT NULL DEFAULT 0,
+  audit_count INTEGER NOT NULL DEFAULT 0,
+  complete INTEGER NOT NULL DEFAULT 0,
+  completed INTEGER NOT NULL DEFAULT 0,
+  reviewed INTEGER NOT NULL DEFAULT 0,
+  reconciled INTEGER NOT NULL DEFAULT 0,
+  promoted_from INTEGER,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  created_at REAL NOT NULL,
+  created_by TEXT NOT NULL,
+  completed_at REAL
+);
+CREATE TABLE IF NOT EXISTS audit_export_shadows(
+  id INTEGER PRIMARY KEY,
+  lock_key TEXT NOT NULL DEFAULT 'audit-export:mutex',
+  status TEXT NOT NULL DEFAULT 'open',
+  summary TEXT NOT NULL DEFAULT '',
+  contention_count INTEGER NOT NULL DEFAULT 0,
+  loser_count INTEGER NOT NULL DEFAULT 0,
+  audit_count INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  created_at REAL NOT NULL,
+  created_by TEXT NOT NULL,
+  promoted_at REAL
+);
+CREATE TABLE IF NOT EXISTS audit_export_losers(
+  id INTEGER PRIMARY KEY,
+  export_id INTEGER,
+  shadow_id INTEGER,
+  contention_id INTEGER,
+  lock_key TEXT NOT NULL,
+  loser TEXT NOT NULL,
+  winner TEXT NOT NULL,
+  mark_created_at REAL,
+  created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_export_losers_export
+  ON audit_export_losers(export_id);
+CREATE INDEX IF NOT EXISTS idx_audit_export_losers_shadow
+  ON audit_export_losers(shadow_id);
 CREATE TABLE IF NOT EXISTS rollout_schedules(
   id INTEGER PRIMARY KEY,
   flag_id INTEGER NOT NULL REFERENCES flags(id),

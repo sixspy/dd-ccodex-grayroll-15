@@ -21,6 +21,10 @@ H3_PATHS = {
         WRITE_OFFICIAL: "同事务写正式人群规则",
         WRITE_SHADOW: "影子绑定草案升正后落正式规则",
     },
+    "audit_export": {
+        WRITE_OFFICIAL: "甲路径：同事务构建审计导出并写完成态；缺争用败方痕则汇总拒标完成、正式零增",
+        WRITE_SHADOW: "乙路径：败方可见性先落影子审计导出草案，升正前正式导出列表零改",
+    },
 }
 
 

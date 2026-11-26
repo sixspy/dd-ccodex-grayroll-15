@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from audit_svc import alias_router as audit_export_alias_router
 from audit_svc import router as audit_router
 from compare_svc import router as compare_router
 from auth import router as auth_router
@@ -54,6 +55,7 @@ for r in (
     history_router,
     locks_router,
     audit_router,
+    audit_export_alias_router,
     stubs_router,
 ):
     app.include_router(r)
